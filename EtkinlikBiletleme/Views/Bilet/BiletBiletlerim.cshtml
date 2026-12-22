@@ -1,0 +1,66 @@
+﻿@model IEnumerable<EtkinlikBiletleme.Models.Bilet>
+
+@{
+    ViewData["Title"] = "Biletlerim";
+}
+
+<h2>Biletlerim (@ViewBag.Email)</h2>
+<hr />
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Etkinlik</th>
+            <th>Tarih</th>
+            <th>Mekan</th>
+            <th>Adet</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var bilet in Model)
+        {
+            <tr class="@(bilet.IsIptal ? "table-secondary" : "")">
+                <td>@bilet.Etkinlik?.Ad</td>
+                <td>@bilet.Etkinlik?.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@bilet.Etkinlik?.Mekan</td>
+                <td>
+                    @if (!bilet.IsIptal)
+                    {
+                        <form asp-action="Guncelle" method="post" class="d-flex">
+                            <input type="hidden" name="biletId" value="@bilet.Id" />
+                            <input type="number" name="yeniAdet" value="@bilet.Adet" min="1" class="form-control form-control-sm me-2" style="width: 70px;" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Güncelle</button>
+                        </form>
+                    }
+                    else
+                    {
+                        @bilet.Adet
+                    }
+                </td>
+                <td>@(bilet.IsIptal ? "İptal Edildi" : "Aktif")</td>
+                <td>
+                    @if (!bilet.IsIptal)
+                    {
+                        <form asp-action="IptalEt" method="post">
+                            <input type="hidden" name="biletId" value="@bilet.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bileti iptal etmek istediğinize emin misiniz?');">Bileti İptal Et</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Etkinliklere Dön</a>

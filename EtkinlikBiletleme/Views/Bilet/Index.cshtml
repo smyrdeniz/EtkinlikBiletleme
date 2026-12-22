@@ -1,0 +1,129 @@
+﻿@model IEnumerable<EtkinlikBiletleme.Models.Etkinlik>
+@{
+    ViewData["Title"] = "Etkinlik Vitrini";
+    var kategoriler = ViewBag.Kategoriler as List<EtkinlikBiletleme.Models.Kategori>;
+    var mekanlar = ViewBag.Mekanlar as List<EtkinlikBiletleme.Models.Mekan>;
+    var satilanBiletler = ViewBag.SatilanBiletler as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-calendar-event me-2 text-primary"></i>Etkinlik Vitrini</h2>
+    <span class="badge bg-secondary fs-6">Toplam @Model.Count() kayıt listeleniyor</span>
+</div>
+
+<div class="card shadow-sm mb-4 bg-light border-0">
+    <div class="card-body">
+        <form method="get" asp-controller="Bilet" asp-action="Index" class="row g-3">
+            <div class="col-md-4 col-lg-3">
+                <label class="form-label small fw-bold">Anahtar Kelime</label>
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control" placeholder="Etkinlik, kategori veya mekan..." />
+            </div>
+
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-bold">Kategori</label>
+                <select name="kategoriId" class="form-select">
+                    <option value="">Tümü</option>
+                    @if (kategoriler != null)
+                    {
+                        foreach (var k in kategoriler)
+                        {
+                            <option value="@k.Id" selected="@(ViewBag.SeciliKategoriId == k.Id)">@k.KategoriAdi</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-bold">Mekan</label>
+                <select name="mekanId" class="form-select">
+                    <option value="">Tümü</option>
+                    @if (mekanlar != null)
+                    {
+                        foreach (var m in mekanlar)
+                        {
+                            <option value="@m.Id" selected="@(ViewBag.SeciliMekanId == m.Id)">@m.MekanAdi</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label small fw-bold">Fiyat Aralığı (₺)</label>
+                <div class="input-group">
+                    <input type="number" name="minFiyat" value="@ViewBag.MinFiyat" class="form-control" placeholder="Min" min="0" />
+                    <input type="number" name="maxFiyat" value="@ViewBag.MaxFiyat" class="form-control" placeholder="Max" min="0" />
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-1">
+                <label class="form-label small fw-bold">Durum</label>
+                <select name="durumFiltresi" class="form-select">
+                    <option value="" selected="@(string.IsNullOrEmpty(ViewBag.DurumFiltresi))">Tümü</option>
+                    <option value="aktif" selected="@(ViewBag.DurumFiltresi == "aktif")">Aktif</option>
+                    <option value="gecmis" selected="@(ViewBag.DurumFiltresi == "gecmis")">Geçmiş</option>
+                </select>
+            </div>
+
+            <div class="col-md-6 col-lg-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel"></i> Filtrele
+                </button>
+                <a asp-controller="Bilet" asp-action="Index" class="btn btn-outline-secondary w-100">
+                    Temizle
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning text-center py-5 shadow-sm">
+        <i class="bi bi-search fs-1 d-block mb-2"></i>
+        <h5>Arama kriterlerinize uygun kayıt bulunamadı.</h5>
+        <p class="text-muted">Farklı anahtar kelimeler deneyebilir veya filtreleri sıfırlayarak tüm etkinlikleri görüntüleyebilirsiniz.</p>
+        <a asp-controller="Bilet" asp-action="Index" class="btn btn-primary mt-2">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Filtreyi Temizle
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            int satilan = satilanBiletler.ContainsKey(item.Id) ? satilanBiletler[item.Id] : 0;
+            int kalan = item.Kapasite - satilan;
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <span class="badge bg-info text-dark">@item.Kategori?.KategoriAdi</span>
+                        <span class="fw-bold text-primary">@item.Fiyat.ToString("C2")</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@item.Ad</h5>
+                        <p class="mb-1 text-muted small"><i class="bi bi-geo-alt me-1"></i>@item.Mekan?.MekanAdi (@item.Mekan?.Sehir)</p>
+                        <p class="mb-2 text-muted small"><i class="bi bi-clock me-1"></i>@item.Tarih.ToString("dd.MM.yyyy HH:mm")</p>
+                        <p class="mb-0 small">
+                            Kalan Kapasite:
+                            <span class="badge @(kalan > 0 ? "bg-success" : "bg-danger")">@kalan / @item.Kapasite</span>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-white border-top-0 pb-3">
+                        @if (kalan <= 0)
+                        {
+                            <button class="btn btn-secondary w-100" disabled>TÜKENDİ</button>
+                        }
+                        else
+                        {
+                            <a asp-controller="Bilet" asp-action="Satis" asp-route-id="@item.Id" class="btn btn-primary w-100">
+                                <i class="bi bi-ticket-perforated me-1"></i> Bilet Al
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

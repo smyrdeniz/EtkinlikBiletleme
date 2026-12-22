@@ -1,0 +1,67 @@
+﻿@model IEnumerable<EtkinlikBiletleme.Models.Etkinlik>
+@{
+    ViewData["Title"] = "Çöp Kutusu - Silinen Etkinlikler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-trash3 text-danger me-2"></i>Çöp Kutusu (Silinen Etkinlikler)</h2>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Aktif Etkinlik Listesine Dön
+    </a>
+</div>
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Mesaj"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-5 shadow-sm">
+        <i class="bi bi-recycle fs-1 d-block mb-2 text-info"></i>
+        <h5>Çöp Kutusu boş.</h5>
+        <p class="text-muted mb-0">Geçici olarak silinmiş (IsDeleted = true) herhangi bir etkinlik bulunmuyor.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-danger">
+                <tr>
+                    <th>ID</th>
+                    <th>Etkinlik Adı</th>
+                    <th>Kategori</th>
+                    <th>Mekan</th>
+                    <th>Etkinlik Tarihi</th>
+                    <th>Silinme Tarihi (DeletedAt)</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td class="fw-semibold text-muted">@item.Ad</td>
+                        <td>@item.Kategori?.KategoriAdi</td>
+                        <td>@item.Mekan?.MekanAdi</td>
+                        <td>@item.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@(item.DeletedAt?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
+                        <td>
+                            <form asp-action="GeriYukle" asp-route-id="@item.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i> Geri Yükle (Restore)
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

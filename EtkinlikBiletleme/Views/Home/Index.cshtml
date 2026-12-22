@@ -1,0 +1,213 @@
+﻿@model EtkinlikBiletleme.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa - Dashboard";
+}
+
+<!-- 1. ÜST TANITIM ALANI (HERO BÖLÜMÜ) -->
+<div class="p-5 mb-4 bg-dark text-white rounded-3 shadow-sm">
+    <div class="container-fluid py-2">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-primary mb-2 px-3 py-2">ASP.NET Core MVC Kurumsal Biletleme Platformu</span>
+                <h1 class="display-5 fw-bold">Etkinlik Biletleme ve Başvuru Yönetimi</h1>
+                <p class="fs-5 text-light opacity-75">
+                    Konser, tiyatro, sinema ve konferans etkinliklerini inceleyin, online bilet talebi oluşturun,
+                    yönetici onayı sonrası belgelerinizi yükleyin ve tüm süreçleri tek merkezden yönetin.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a asp-controller="Bilet" asp-action="Index" class="btn btn-primary btn-lg">
+                        <i class="bi bi-ticket-perforated me-1"></i> Etkinlikleri Keşfet & Bilet Al
+                    </a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Etkinlik" asp-action="Create" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-plus-circle me-1"></i> Yeni Etkinlik Ekle
+                        </a>
+                    }
+                    else if (User.Identity == null || !User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Giriş Yap / Kayıt Ol
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-4 text-center d-none d-lg-block">
+                <i class="bi bi-calendar2-event text-primary" style="font-size: 7rem;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. DİNAMİK ÖZET İSTATİSTİK KARTLARI -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm text-center h-100 bg-primary bg-opacity-10">
+            <div class="card-body">
+                <i class="bi bi-calendar-check fs-2 text-primary"></i>
+                <h3 class="fw-bold mt-2 mb-0">@Model.ToplamEtkinlikSayisi</h3>
+                <small class="text-muted">Toplam Etkinlik</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm text-center h-100 bg-success bg-opacity-10">
+            <div class="card-body">
+                <i class="bi bi-lightning-charge fs-2 text-success"></i>
+                <h3 class="fw-bold mt-2 mb-0">@Model.AktifEtkinlikSayisi</h3>
+                <small class="text-muted">Aktif Etkinlik</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm text-center h-100 bg-info bg-opacity-10">
+            <div class="card-body">
+                <i class="bi bi-tags fs-2 text-info"></i>
+                <h3 class="fw-bold mt-2 mb-0">@Model.KategoriSayisi</h3>
+                <small class="text-muted">Aktif Kategori</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm text-center h-100 bg-secondary bg-opacity-10">
+            <div class="card-body">
+                <i class="bi bi-geo-alt fs-2 text-secondary"></i>
+                <h3 class="fw-bold mt-2 mb-0">@Model.MekanSayisi</h3>
+                <small class="text-muted">Kayıtlı Mekan</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm text-center h-100 bg-dark bg-opacity-10">
+            <div class="card-body">
+                <i class="bi bi-ticket-detailed fs-2 text-dark"></i>
+                <h3 class="fw-bold mt-2 mb-0">@Model.ToplamSatilanBiletAdedi</h3>
+                <small class="text-muted">Satılan Bilet</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm text-center h-100 bg-warning bg-opacity-10">
+            <div class="card-body">
+                <i class="bi bi-hourglass-split fs-2 text-warning"></i>
+                <h3 class="fw-bold mt-2 mb-0">@Model.OnayBekleyenTalepSayisi</h3>
+                <small class="text-muted">Bekleyen Onay</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. HIZLI ERİŞİM / MODÜL YÖNLENDİRME KARTLARI -->
+<h4 class="mb-3 fw-bold"><i class="bi bi-grid-1x2 me-2 text-primary"></i>Sistem Modülleri ve Hızlı Erişim</h4>
+<div class="row g-4 mb-5">
+    <!-- Modül 1: Etkinlik Vitrini -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-top border-primary border-3">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-search fs-3 text-primary me-2"></i>
+                    <h5 class="card-title mb-0">Etkinlik Vitrini</h5>
+                </div>
+                <p class="card-text text-muted small flex-grow-1">
+                    Kategori, mekan ve fiyat aralığına göre etkinlikleri filtreleyin, kalan kapasiteleri inceleyip bilet talebi oluşturun.
+                </p>
+                <div class="d-flex gap-2 mt-2">
+                    <a asp-controller="Bilet" asp-action="Index" class="btn btn-primary btn-sm flex-grow-1">Listeye Git</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modül 2: Biletlerim ve Belge Yükleme -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-top border-success border-3">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-file-earmark-arrow-up fs-3 text-success me-2"></i>
+                    <h5 class="card-title mb-0">Biletlerim & Belgeler</h5>
+                </div>
+                <p class="card-text text-muted small flex-grow-1">
+                    Oluşturduğunuz bilet taleplerinin onay durumunu takip edin ve yönetici onayı sonrası belgelerinizi güvenle yükleyin.
+                </p>
+                <div class="d-flex gap-2 mt-2">
+                    <a asp-controller="Bilet" asp-action="Biletlerim" class="btn btn-success btn-sm flex-grow-1">Biletlerime Git</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modül 3: Yönetici Etkinlik İşlemleri -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-top border-danger border-3">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-sliders fs-3 text-danger me-2"></i>
+                    <h5 class="card-title mb-0">Etkinlik Yönetimi</h5>
+                </div>
+                <p class="card-text text-muted small flex-grow-1">
+                    Admin yetkisiyle yeni etkinlik tanımlayın, mevcut kayıtları güncelleyin veya kapasite bilgilerini yönetin.
+                </p>
+                <div class="d-flex gap-2 mt-2">
+                    <a asp-controller="Etkinlik" asp-action="Index" class="btn btn-danger btn-sm flex-grow-1">Yönetim Listesi</a>
+                    <a asp-controller="Etkinlik" asp-action="Create" class="btn btn-outline-danger btn-sm">+ Yeni</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modül 4: Onay, Raporlama & Rol Dağıtımı -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-top border-warning border-3">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-file-earmark-spreadsheet fs-3 text-warning me-2"></i>
+                    <h5 class="card-title mb-0">Onay & Raporlama</h5>
+                </div>
+                <p class="card-text text-muted small flex-grow-1">
+                    Başvuruları onaylayın, Excel (.xlsx) ve PDF raporları alın, kullanıcı rollerini dinamik olarak yönetin.
+                </p>
+                <div class="d-flex gap-2 mt-2">
+                    <a asp-controller="Etkinlik" asp-action="BiletListesi" class="btn btn-warning btn-sm flex-grow-1">Onay & Rapor</a>
+                    <a asp-controller="Etkinlik" asp-action="KullaniciRolYonetimi" class="btn btn-outline-dark btn-sm">Roller</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. SON EKLENEN 5 ETKİNLİK ÖZET TABLOSU -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Son Eklenen 5 Etkinlik</h5>
+        <a asp-controller="Bilet" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümünü Gör</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Etkinlik Adı</th>
+                    <th>Kategori</th>
+                    <th>Mekan</th>
+                    <th>Tarih</th>
+                    <th>Fiyat</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.SonEklenenEtkinlikler)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Ad</td>
+                        <td><span class="badge bg-info text-dark">@item.Kategori?.KategoriAdi</span></td>
+                        <td>@item.Mekan?.MekanAdi</td>
+                        <td>@item.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@item.Fiyat.ToString("C2")</td>
+                        <td>
+                            <a asp-controller="Bilet" asp-action="Satis" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Bilet Al</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

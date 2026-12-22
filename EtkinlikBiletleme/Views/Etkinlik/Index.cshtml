@@ -1,0 +1,123 @@
+﻿@model IEnumerable<EtkinlikBiletleme.Models.Etkinlik>
+@{
+    ViewData["Title"] = "Yönetici Etkinlik Listesi";
+    var kategoriler = ViewBag.Kategoriler as List<EtkinlikBiletleme.Models.Kategori>;
+    var mekanlar = ViewBag.Mekanlar as List<EtkinlikBiletleme.Models.Mekan>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2>Yönetici (Admin) Etkinlik Paneli</h2>
+    <div class="d-flex gap-2 flex-wrap">
+        <span class="badge bg-dark d-flex align-items-center px-3">Toplam: @Model.Count() aktif kayıt</span>
+        <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-lg"></i> Yeni Etkinlik Ekle</a>
+        <a asp-action="Silinenler" class="btn btn-outline-danger"><i class="bi bi-trash3"></i> Çöp Kutusu (Silinenler)</a>
+        <a asp-action="BiletListesi" class="btn btn-info text-white">Kayıt Onay & Raporlar</a>
+    </div>
+</div>
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Mesaj"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-sm mb-3 bg-light border-0">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Etkinlik Adı</label>
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Etkinlik ara..." />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Kategori</label>
+                <select name="kategoriId" class="form-select form-select-sm">
+                    <option value="">Tümü</option>
+                    @if (kategoriler != null)
+                    {
+                        foreach (var k in kategoriler)
+                        {
+                            <option value="@k.Id" selected="@(ViewBag.SeciliKategoriId == k.Id)">@k.KategoriAdi</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Mekan</label>
+                <select name="mekanId" class="form-select form-select-sm">
+                    <option value="">Tümü</option>
+                    @if (mekanlar != null)
+                    {
+                        foreach (var m in mekanlar)
+                        {
+                            <option value="@m.Id" selected="@(ViewBag.SeciliMekanId == m.Id)">@m.MekanAdi</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Başlangıç Tarihi</label>
+                <input type="date" name="baslangicTarihi" value="@ViewBag.BaslangicTarihi" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Bitiş Tarihi</label>
+                <input type="date" name="bitisTarihi" value="@ViewBag.BitisTarihi" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-1 d-flex align-items-end gap-1">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Ara</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Sıfırla</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning text-center py-4">
+        <h5>Arama kriterlerinize uygun kayıt bulunamadı.</h5>
+        <a asp-action="Index" class="btn btn-sm btn-primary mt-2">Filtreyi Temizle</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Etkinlik Adı</th>
+                    <th>Kategori</th>
+                    <th>Mekan</th>
+                    <th>Tarih</th>
+                    <th>Fiyat</th>
+                    <th>Kapasite</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td class="fw-semibold">@item.Ad</td>
+                        <td>@item.Kategori?.KategoriAdi</td>
+                        <td>@item.Mekan?.MekanAdi</td>
+                        <td>@item.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@item.Fiyat.ToString("C2")</td>
+                        <td>@item.Kapasite</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Bu etkinliği Çöp Kutusu\'na taşımak istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

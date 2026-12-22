@@ -1,0 +1,62 @@
+﻿@model IEnumerable<EtkinlikBiletleme.ViewModels.KullaniciRolViewModel>
+@{
+    ViewData["Title"] = "Kullanıcı ve Rol Yönetimi";
+    var roller = ViewBag.Roller as List<EtkinlikBiletleme.Models.Rol>;
+}
+
+<h2>Kullanıcı ve Rol Yönetimi</h2>
+<hr />
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Ad Soyad</th>
+            <th>E-Posta</th>
+            <th>Mevcut Rol</th>
+            <th>Rol Atama / Değiştirme</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var k in Model)
+        {
+            <tr>
+                <td>@k.KullaniciId</td>
+                <td>@k.AdSoyad</td>
+                <td>@k.Email</td>
+                <td>
+                    <span class="badge @(k.MevcutRolAdi == "Admin" ? "bg-danger" : "bg-primary")">
+                        @k.MevcutRolAdi
+                    </span>
+                </td>
+                <td>
+                    <form asp-action="RolAta" method="post" class="d-flex gap-2" style="max-width: 300px;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="kullaniciId" value="@k.KullaniciId" />
+                        <select name="yeniRolId" class="form-select form-select-sm">
+                            @if (roller != null)
+                            {
+                                foreach (var r in roller)
+                                {
+                                    <option value="@r.Id" selected="@(k.MevcutRolId == r.Id)">@r.RolAdi</option>
+                                }
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-dark">Rolü Güncelle</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Etkinlik Yönetimine Dön</a>

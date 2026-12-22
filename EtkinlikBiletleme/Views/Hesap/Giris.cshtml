@@ -1,0 +1,42 @@
+﻿@{
+    ViewData["Title"] = "Kullanıcı / Admin Girişi";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white text-center">
+                <h4 class="mb-0">Sisteme Giriş Paneli</h4>
+            </div>
+            <div class="card-body">
+                @if (TempData["Basari"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Basari"]</div>
+                }
+                @if (ViewBag.Hata != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Hata</div>
+                }
+
+                <form asp-action="Giris" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">E-Posta Adresi</label>
+                        <input type="email" name="email" class="form-control" placeholder="ornek@mail.com" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" name="sifre" class="form-control" placeholder="******" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Giriş Yap</button>
+                </form>
+
+                <hr />
+                <div class="text-center">
+                    <p class="mb-1">Hesabın yok mu? <a asp-action="Kayit" class="fw-bold">Kullanıcı Kaydı Oluştur</a></p>
+                    <small class="text-muted">Admin: <b>admin@etkinlik.com</b> | Şifre: <b>1234</b></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

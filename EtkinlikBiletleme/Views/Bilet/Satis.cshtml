@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Bilet Satın Al";
+    var etkinlik = ViewBag.Etkinlik as EtkinlikBiletleme.Models.Etkinlik;
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">@etkinlik?.Ad - Bilet Talebi</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Kategori:</strong> @etkinlik?.Kategori?.KategoriAdi</p>
+                <p><strong>Mekan:</strong> @etkinlik?.Mekan?.MekanAdi</p>
+                <p><strong>Kalan Kapasite:</strong> <span class="badge bg-info text-dark">@ViewBag.KalanKapasite</span></p>
+
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <form asp-action="Satis" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="etkinlikId" value="@etkinlik?.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Bilet Adedi</label>
+                        <input type="number" name="adet" class="form-control" value="1" min="1" max="@ViewBag.KalanKapasite" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Bilet Talebi Oluştur</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

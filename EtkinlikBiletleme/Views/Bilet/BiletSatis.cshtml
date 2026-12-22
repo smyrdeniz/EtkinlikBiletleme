@@ -1,0 +1,42 @@
+﻿@{
+    ViewData["Title"] = "Bilet Satın Al";
+    var etkinlik = ViewBag.Etkinlik as EtkinlikBiletleme.Models.Etkinlik;
+}
+
+<h2>Bilet Satın Al</h2>
+<hr />
+
+@if (etkinlik != null)
+{
+    <div class="card mb-3 col-md-6">
+        <div class="card-body">
+            <h4>@etkinlik.Ad</h4>
+            <p>Mekan: @etkinlik.Mekan | Tarih: @etkinlik.Tarih.ToString("dd.MM.yyyy HH:mm")</p>
+            <p>Fiyat: <strong>@etkinlik.Fiyat.ToString("C2")</strong> | Kalan Kapasite: <strong>@ViewBag.KalanKapasite</strong></p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Satis" method="post">
+                <input type="hidden" name="etkinlikId" value="@etkinlik.Id" />
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="mb-3">
+                    <label class="form-label">Ad Soyad</label>
+                    <input type="text" name="adSoyad" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">E-Posta</label>
+                    <input type="email" name="email" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Bilet Adedi</label>
+                    <input type="number" name="adet" class="form-control" value="1" min="1" max="@ViewBag.KalanKapasite" required />
+                </div>
+                <button type="submit" class="btn btn-success">Satın Almayı Tamamla</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </form>
+        </div>
+    </div>
+}

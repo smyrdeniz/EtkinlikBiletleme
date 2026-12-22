@@ -1,0 +1,84 @@
+﻿@model IEnumerable<EtkinlikBiletleme.Models.Bilet>
+@{
+    ViewData["Title"] = "Biletlerim ve Belgelerim";
+}
+
+<h2>Biletlerim ve Belge Yükleme Paneli</h2>
+<hr />
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<table class="table table-bordered align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Etkinlik</th>
+            <th>Mekan</th>
+            <th>Adet</th>
+            <th>Onay Durumu (Lookup)</th>
+            <th>Belge Yükleme (.pdf, .docx, .xlsx, .jpg, .png - Max 5MB)</th>
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Etkinlik?.Ad</td>
+                <td>@item.Etkinlik?.Mekan?.MekanAdi</td>
+                <td>@item.Adet</td>
+                <td>
+                    @if (item.IsIptal)
+                    {
+                        <span class="badge bg-secondary">İptal Edildi</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-@item.Status?.BadgeColor">@item.Status?.StatusName</span>
+                    }
+                </td>
+                <td>
+                    @if (!item.IsIptal && item.StatusId == 3)
+                    {
+                        <form asp-action="BelgeYukle" method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="biletId" value="@item.Id" />
+                            <input type="file" name="dosya" class="form-control form-control-sm" accept=".pdf,.docx,.xlsx,.jpg,.png" required />
+                            <button type="submit" class="btn btn-sm btn-primary">Yükle</button>
+                        </form>
+
+                        @if (item.Belgeler != null && item.Belgeler.Any())
+                        {
+                            <ul class="mt-2 mb-0 small">
+                                @foreach (var belge in item.Belgeler)
+                                {
+                                    <li><a href="@belge.DosyaYolu" target="_blank">@belge.OrijinalDosyaAdi</a> (@belge.YuklenmeTarihi.ToString("dd.MM.yyyy"))</li>
+                                }
+                            </ul>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Belge yüklemek için Yönetici Onayı gereklidir.</span>
+                    }
+                </td>
+                <td>
+                    @if (!item.IsIptal)
+                    {
+                        <form asp-action="IptalEt" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="biletId" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('İptal etmek istediğinize emin misiniz?')">İptal Et</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
